@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delivery Challan ERP - Sparrow Shopfits</title>
+<style>
+/* ===== RESET & BASE ===== */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#0D47A1;--primary2:#1565C0;--primary3:#1976D2;--primary-light:#E3F2FD;--primary-xlight:#F0F8FF;
+  --success:#1B5E20;--success2:#2E7D32;--success-light:#E8F5E9;
+  --warning:#E65100;--warning2:#F57F17;--warning-light:#FFF8E1;
+  --danger:#B71C1C;--danger2:#C62828;--danger-light:#FFEBEE;
+  --info:#01579B;--info-light:#E1F5FE;
+  --gray:#37474F;--gray2:#546E7A;--gray3:#78909C;--gray-light:#ECEFF1;--gray-xlight:#F5F7FA;
+  --border:#CFD8DC;--border2:#B0BEC5;
+  --text:#1A2332;--text2:#37474F;--text3:#607D8B;
+  --white:#FFFFFF;
+  --radius:8px;--radius2:12px;--radius3:4px;
+  --shadow:0 2px 8px rgba(0,0,0,0.08);--shadow2:0 4px 16px rgba(0,0,0,0.12);
+  --font:'Segoe UI',system-ui,sans-serif;
+}
+body{font-family:var(--font);background:#EEF2F7;color:var(--text);font-size:13px;line-height:1.5;min-height:100vh}
+input,select,textarea,button{font-family:var(--font)}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:#f1f1f1}
+::-webkit-scrollbar-thumb{background:#B0BEC5;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#78909C}
+
+/* ===== NAVBAR ===== */
+.navbar{background:linear-gradient(135deg,#0A2558 0%,#0D47A1 50%,#1565C0 100%);color:#fff;height:56px;display:flex;align-items:center;padding:0 20px;gap:14px;position:sticky;top:0;z-index:100;box-shadow:0 3px 12px rgba(13,71,161,0.4)}
+.navbar-logo{background:#fff;color:var(--primary);font-weight:800;font-size:11px;padding:4px 10px;border-radius:5px;letter-spacing:0.5px;white-space:nowrap}
+.navbar-title{font-size:15px;font-weight:700;letter-spacing:0.3px;flex:1}
+.navbar-subtitle{font-size:10px;opacity:0.7;white-space:nowrap}
+.nav-tabs{display:flex;gap:2px;margin-left:auto}
+.nav-tab{padding:7px 14px;border-radius:5px;cursor:pointer;font-size:12px;font-weight:500;color:rgba(255,255,255,0.75);border:none;background:transparent;transition:all 0.15s;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.nav-tab.active{background:rgba(255,255,255,0.2);color:#fff}
+.nav-tab:hover:not(.active){background:rgba(255,255,255,0.12);color:#fff}
+
+/* ===== LAYOUT ===== */
+.app-body{padding:16px;max-width:1600px;margin:0 auto}
+.page{display:none;animation:fadeIn 0.2s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== CARDS ===== */
+.card{background:var(--white);border-radius:var(--radius2);border:1px solid var(--border);box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden}
+.card-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--gray-light);background:var(--gray-xlight)}
+.card-body{padding:16px}
+.card-title{font-size:13px;font-weight:700;color:var(--primary2);display:flex;align-items:center;gap:6px}
+
+/* ===== GRID LAYOUTS ===== */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.grid-5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.grid-auto{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.challan-layout{display:grid;grid-template-columns:1fr 280px;gap:16px;align-items:start}
+
+/* ===== FORM ELEMENTS ===== */
+.fg{display:flex;flex-direction:column;gap:3px}
+.fg label{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.6px}
+.fg input,.fg select,.fg textarea{
+  padding:8px 10px;border:1.5px solid var(--border);border-radius:6px;
+  font-size:12px;color:var(--text);background:#fff;
+  transition:all 0.15s;outline:none;width:100%
+}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--primary3);box-shadow:0 0 0 3px rgba(21,101,192,0.1)}
+.fg input[readonly]{background:var(--gray-xlight);color:var(--text2);cursor:default}
+.fg input.calc{background:#EEF7FF;color:var(--primary);font-weight:700;cursor:default}
+.fg input.grand-calc{background:#E8F5E9;color:var(--success2);font-weight:800;cursor:default}
+.required::after{content:" *";color:var(--danger2)}
+
+/* ===== BUTTONS ===== */
+.btn{padding:8px 16px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:none;display:inline-flex;align-items:center;gap:6px;transition:all 0.15s;white-space:nowrap}
+.btn:active{transform:scale(0.97)}
+.btn-primary{background:var(--primary2);color:#fff}
+.btn-primary:hover{background:var(--primary)}
+.btn-success{background:var(--success2);color:#fff}
+.btn-success:hover{background:var(--success)}
+.btn-warning{background:#F57F17;color:#fff}
+.btn-warning:hover{background:#E65100}
+.btn-danger{background:var(--danger2);color:#fff}
+.btn-danger:hover{background:var(--danger)}
+.btn-outline{background:transparent;color:var(--primary2);border:1.5px solid var(--primary2)}
+.btn-outline:hover{background:var(--primary-light)}
+.btn-ghost{background:transparent;color:var(--text2);border:1.5px solid var(--border)}
+.btn-ghost:hover{background:var(--gray-xlight)}
+.btn-sm{padding:6px 12px;font-size:11px}
+.btn-xs{padding:3px 8px;font-size:11px;border-radius:4px}
+.btn-icon{padding:6px 8px;border-radius:6px;background:transparent;border:1.5px solid var(--border);cursor:pointer;color:var(--text2);transition:all 0.15s;display:inline-flex;align-items:center}
+.btn-icon:hover{background:var(--gray-xlight);border-color:var(--border2)}
+
+/* ===== BADGES ===== */
+.badge{padding:3px 9px;border-radius:12px;font-size:10px;font-weight:700;letter-spacing:0.3px}
+.badge-draft{background:#E3F2FD;color:#1565C0}
+.badge-approved{background:#E8F5E9;color:#2E7D32}
+.badge-dispatched{background:#FFF8E1;color:#F57F17}
+.badge-delivered{background:#E8F5E9;color:#1B5E20}
+.badge-cancelled{background:#FFEBEE;color:#C62828}
+
+/* ===== STAT CARDS ===== */
+.stat-card{background:var(--white);border-radius:var(--radius2);border:1px solid var(--border);padding:16px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow)}
+.stat-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.stat-icon.blue{background:#DBEAFE}
+.stat-icon.green{background:#DCFCE7}
+.stat-icon.orange{background:#FEF3C7}
+.stat-icon.red{background:#FEE2E2}
+.stat-icon.purple{background:#EDE9FE}
+.stat-info .num{font-size:24px;font-weight:800;color:var(--text);line-height:1}
+.stat-info .lbl{font-size:11px;color:var(--text3);margin-top:3px}
+.stat-info .sub{font-size:10px;color:var(--success2);margin-top:2px}
+
+/* ===== TABLES ===== */
+.tbl-wrap{overflow-x:auto;border-radius:8px;border:1px solid var(--border)}
+table.data-tbl{width:100%;border-collapse:collapse;font-size:12px}
+table.data-tbl thead th{background:linear-gradient(180deg,#1565C0,#0D47A1);color:#fff;padding:9px 10px;text-align:left;font-weight:600;white-space:nowrap;font-size:11px}
+table.data-tbl thead th:first-child{border-radius:8px 0 0 0}
+table.data-tbl thead th:last-child{border-radius:0 8px 0 0}
+table.data-tbl tbody tr{transition:background 0.1s}
+table.data-tbl tbody tr:nth-child(even){background:#F8FAFE}
+table.data-tbl tbody tr:hover{background:#EEF5FF}
+table.data-tbl tbody td{padding:7px 10px;border-bottom:1px solid var(--gray-light);vertical-align:middle}
+table.data-tbl tbody td input,table.data-tbl tbody td select{
+  padding:5px 6px;border:1.5px solid var(--border);border-radius:5px;
+  font-size:11px;background:#fff;outline:none;transition:border-color 0.15s;
+}
+table.data-tbl tbody td input:focus,table.data-tbl tbody td select:focus{border-color:var(--primary3)}
+table.data-tbl tbody td input[readonly]{background:#EEF7FF;color:var(--primary);font-weight:700;border-color:#BBDEFB}
+table.data-tbl tbody td input.grand-r{background:#E8F5E9;color:var(--success2);font-weight:800;border-color:#A5D6A7}
+
+/* ===== SUMMARY PANEL ===== */
+.summary-row{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:6px;margin-bottom:4px}
+.summary-row.normal{background:var(--gray-xlight)}
+.summary-row.tax-row{background:#E3F2FD}
+.summary-row.disc-row{background:#FFF8E1}
+.summary-row.grand-row{background:linear-gradient(135deg,#0D47A1,#1565C0);color:#fff;border-radius:8px;margin-top:4px}
+.summary-row .s-label{font-size:11px;color:var(--text2)}
+.summary-row .s-value{font-size:13px;font-weight:700;color:var(--text)}
+.summary-row.grand-row .s-label,.summary-row.grand-row .s-value{color:#fff}
+.summary-row.grand-row .s-value{font-size:15px}
+
+/* ===== WORDS DISPLAY ===== */
+.words-box{background:linear-gradient(135deg,#E8F5E9,#F1F8E9);border:1.5px solid #A5D6A7;border-radius:8px;padding:10px 14px;margin-top:8px}
+.words-box .w-label{font-size:10px;font-weight:700;color:var(--success2);text-transform:uppercase;letter-spacing:0.5px}
+.words-box .w-text{font-size:12px;font-weight:700;color:var(--success);margin-top:2px;font-style:italic}
+
+/* ===== LIST ITEMS ===== */
+.list-item{background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius2);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:all 0.15s;margin-bottom:8px}
+.list-item:hover{border-color:var(--primary3);box-shadow:0 2px 12px rgba(21,101,192,0.15);transform:translateY(-1px)}
+.list-item-left{display:flex;flex-direction:column;gap:3px}
+.list-item-right{display:flex;align-items:center;gap:10px}
+
+/* ===== PDF STYLES ===== */
+.pdf-wrap{background:#fff;font-family:Arial,sans-serif;font-size:11px}
+.pdf-head{background:linear-gradient(135deg,#0A2558,#1565C0);color:#fff;padding:18px 22px;display:flex;justify-content:space-between;align-items:flex-start}
+.pdf-co-name{font-size:19px;font-weight:800;letter-spacing:0.3px}
+.pdf-co-sub{font-size:9px;opacity:0.85;margin-top:4px;line-height:1.5}
+.pdf-title-box{background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.3);padding:8px 16px;border-radius:6px;text-align:center;min-width:140px}
+.pdf-title-main{font-size:15px;font-weight:800;letter-spacing:1px}
+.pdf-title-sub{font-size:9px;opacity:0.85;margin-top:2px}
+.pdf-body{padding:16px 22px}
+.pdf-meta{background:#F0F7FF;border:1px solid #BBDEFB;border-radius:6px;padding:8px 14px;margin-bottom:12px;display:flex;gap:24px;flex-wrap:wrap;font-size:10px}
+.pdf-meta-item{display:flex;gap:5px}<br>
+.pdf-meta-item b{color:var(--primary)}
+.pdf-bilship{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.pdf-box{border:1px solid #ddd;border-radius:6px;overflow:hidden}
+.pdf-box-hdr{background:linear-gradient(135deg,#1565C0,#0D47A1);color:#fff;padding:5px 12px;font-size:10px;font-weight:700;letter-spacing:0.5px}
+.pdf-box-body{padding:8px 12px;font-size:10px;line-height:1.7}
+.pdf-box-body p{margin:0}
+.pdf-box-body b{color:#333}
+.pdf-transport{background:#FFF8E1;border:1px solid #FFE082;border-radius:6px;padding:6px 12px;margin-bottom:10px;font-size:10px;display:flex;gap:24px;flex-wrap:wrap}
+.pdf-tbl{width:100%;border-collapse:collapse;font-size:10px;margin:8px 0}
+.pdf-tbl th{background:linear-gradient(180deg,#1565C0,#0D47A1);color:#fff;padding:6px 7px;text-align:left;font-weight:600}
+.pdf-tbl td{padding:5px 7px;border-bottom:1px solid #eee;vertical-align:middle}
+.pdf-tbl tr:nth-child(even) td{background:#F8FAFE}
+.pdf-tbl tfoot td{background:#E3F2FD;font-weight:700;color:#0D47A1}
+.pdf-totals{display:flex;justify-content:flex-end;margin-top:8px}
+.pdf-totals-inner{width:260px}
+.pdf-total-row{display:flex;justify-content:space-between;padding:4px 10px;font-size:10px;border-bottom:1px solid #f0f0f0}
+.pdf-total-row b{color:#333}
+.pdf-grand-row{background:linear-gradient(135deg,#0D47A1,#1565C0);color:#fff;border-radius:6px;padding:7px 12px;display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-top:4px}
+.pdf-words-box{background:#E8F5E9;border:1px solid #A5D6A7;border-radius:5px;padding:6px 12px;font-size:10px;color:#1B5E20;font-weight:700;margin:8px 0;font-style:italic}
+.pdf-signs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px;padding-top:12px;border-top:1px solid #eee;font-size:10px;color:#555}
+.pdf-sign-box{border:1px dashed #ccc;border-radius:4px;height:50px;margin-top:6px}
+.pdf-footer{background:#F5F7FA;border-top:1.5px solid #ddd;padding:8px 22px;font-size:9px;color:#666;text-align:center;letter-spacing:0.3px}
+.pdf-watermark{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);font-size:60px;font-weight:900;opacity:0.04;color:#1565C0;pointer-events:none;white-space:nowrap}
+
+/* ===== MODAL ===== */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:1000;overflow-y:auto;padding:20px;backdrop-filter:blur(3px)}
+.modal-overlay.open{display:flex;align-items:flex-start;justify-content:center}
+.modal-box{background:#fff;border-radius:12px;overflow:hidden;width:100%;max-width:780px;box-shadow:0 20px 60px rgba(0,0,0,0.3);margin:auto}
+.modal-header{background:linear-gradient(135deg,#0A2558,#1565C0);color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+.modal-header h3{font-size:15px;font-weight:700}
+.modal-actions{display:flex;gap:8px}
+
+/* ===== SECTION DIVIDER ===== */
+.section-divider{display:flex;align-items:center;gap:10px;margin:16px 0 12px}
+.section-divider span{font-size:11px;font-weight:800;color:var(--primary2);text-transform:uppercase;letter-spacing:0.8px;white-space:nowrap}
+.section-divider::before,.section-divider::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent)}
+
+/* ===== TOAST ===== */
+.toast{position:fixed;bottom:24px;right:24px;padding:12px 20px;border-radius:8px;font-size:13px;font-weight:600;color:#fff;z-index:9999;transform:translateY(60px);opacity:0;transition:all 0.3s;box-shadow:0 6px 20px rgba(0,0,0,0.2);max-width:300px;display:flex;align-items:center;gap:8px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{background:linear-gradient(135deg,#2E7D32,#388E3C)}
+.toast.error{background:linear-gradient(135deg,#C62828,#D32F2F)}
+.toast.info{background:linear-gradient(135deg,#0D47A1,#1565C0)}
+
+/* ===== SEARCH & FILTER BAR ===== */
+.filter-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.search-input{padding:8px 12px 8px 32px;border:1.5px solid var(--border);border-radius:6px;font-size:12px;outline:none;transition:border-color 0.15s;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2378909C' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") no-repeat 10px center;min-width:200px}
+.search-input:focus{border-color:var(--primary3)}
+
+/* ===== PROGRESS BAR ===== */
+.progress{height:4px;background:var(--gray-light);border-radius:2px;overflow:hidden;margin-top:6px}
+.progress-bar{height:100%;border-radius:2px;transition:width 0.5s ease;background:linear-gradient(90deg,#1565C0,#42A5F5)}
+
+/* ===== TABS (inner) ===== */
+.inner-tabs{display:flex;gap:0;border-bottom:2px solid var(--gray-light);margin-bottom:16px}
+.inner-tab{padding:8px 16px;font-size:12px;font-weight:600;cursor:pointer;color:var(--text3);border-bottom:2px solid transparent;margin-bottom:-2px;transition:all 0.15s}
+.inner-tab.active{color:var(--primary2);border-bottom-color:var(--primary2)}
+.inner-tab:hover:not(.active){color:var(--text2)}
+.inner-panel{display:none}
+.inner-panel.active{display:block}
+
+/* ===== MISC ===== */
+.flex{display:flex}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-8{gap:8px}.gap-12{gap:12px}
+.text-muted{color:var(--text3)}.text-sm{font-size:11px}.text-xs{font-size:10px}
+.font-bold{font-weight:700}.font-700{font-weight:700}
+.mt-8{margin-top:8px}.mb-8{margin-bottom:8px}.mt-12{margin-top:12px}.mb-0{margin-bottom:0}
+.w-full{width:100%}
+.divider{border:none;border-top:1px solid var(--gray-light);margin:12px 0}
+.empty-state{text-align:center;padding:40px 20px;color:var(--text3)}
+.empty-state .icon{font-size:36px;margin-bottom:8px}
+.empty-state p{font-size:13px}
+.highlight-row{animation:highlight 1.5s ease}
+@keyframes highlight{0%{background:#FFF9C4}100%{background:transparent}}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600}
+.tag-blue{background:#E3F2FD;color:#1565C0}
+.tag-green{background:#E8F5E9;color:#2E7D32}
+.tag-orange{background:#FFF3E0;color:#E65100}
+
+@media print{
+  .navbar,.nav-tabs,.modal-overlay,.toast{display:none!important}
+  .page{display:block!important}
+  body{background:#fff}
+  #print-area{display:block!important}
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <div class="navbar-logo">SPARROW</div>
+  <div>
+    <div class="navbar-title">Delivery Challan ERP System</div>
+    <div class="navbar-subtitle">Sparrow Shopfits Pvt. Ltd.</div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('dashboard')">🏠 Dashboard</button>
+    <button class="nav-tab" onclick="showPage('master')">📚 Master Data</button>
+    <button class="nav-tab" onclick="showPage('challan')">➕ New Challan</button>
+    <button class="nav-tab" onclick="showPage('history')">📜 Challan List</button>
+    <button class="nav-tab" onclick="showPage('settings')">⚙️ Settings</button>
+  </div>
+</div>
+
+<div class="app-body">
+
+<!-- ==================== DASHBOARD ==================== -->
+<div id="page-dashboard" class="page active">
+  <!-- Stat Cards -->
+  <div class="grid-5" style="margin-bottom:16px">
+    <div class="stat-card">
+      <div class="stat-icon blue">📋</div>
+      <div class="stat-info">
+        <div class="num" id="d-total">0</div>
+        <div class="lbl">Total Challans</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green">✅</div>
+      <div class="stat-info">
+        <div class="num" id="d-approved">0</div>
+        <div class="lbl">Approved</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon orange">⏳</div>
+      <div class="stat-info">
+        <div class="num" id="d-pending">0</div>
+        <div class="lbl">Draft / Pending</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon purple">📦</div>
+      <div class="stat-info">
+        <div class="num" id="d-items">0</div>
+        <div class="lbl">Master Items</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon red">💰</div>
+      <div class="stat-info">
+        <div class="num" id="d-amount" style="font-size:18px">₹0</div>
+        <div class="lbl">Total Value</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- Recent Challans -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📋 Recent Challans</span>
+        <button class="btn btn-primary btn-sm" onclick="showPage('challan');newChallan()">+ New Challan</button>
+      </div>
+      <div class="card-body" id="recent-list">
+        <div class="empty-state"><div class="icon">📭</div><p>No challans yet. Create your first!</p></div>
+      </div>
+    </div>
+
+    <!-- Quick Summary -->
+    <div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">📊 Monthly Overview</span></div>
+        <div class="card-body">
+          <div id="monthly-summary"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">🔢 Status Breakdown</span></div>
+        <div class="card-body" id="status-breakdown"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MASTER DATA ==================== -->
+<div id="page-master" class="page">
+  <div class="inner-tabs">
+    <div class="inner-tab active" onclick="showMasterTab('items')">📦 Items / Products</div>
+    <div class="inner-tab" onclick="showMasterTab('customers')">👥 Customers</div>
+    <div class="inner-tab" onclick="showMasterTab('hsn')">🔢 HSN Master</div>
+  </div>
+
+  <!-- ITEMS TAB -->
+  <div class="inner-panel active" id="mt-items">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">➕ Add / Edit Item</span>
+          <button class="btn btn-ghost btn-sm" onclick="clearItemForm()">Clear</button>
+        </div>
+        <div class="card-body">
+          <div class="grid-2 gap-12">
+            <div class="fg"><label class="required">Item Code</label><input id="m-icode" placeholder="e.g. BOAT-001"></div>
+            <div class="fg"><label class="required">Item Description</label><input id="m-idesc" placeholder="Full product name"></div>
+            <div class="fg"><label class="required">HSN Code</label><input id="m-hsn" placeholder="e.g. 9403" oninput="suggestHSN(this.value,'m-hsn-desc')"></div>
+            <div class="fg"><label>HSN Description</label><input id="m-hsn-desc" placeholder="Auto from HSN" readonly></div>
+            <div class="fg"><label>Unit</label>
+              <select id="m-unit"><option>PCS</option><option>KG</option><option>MTR</option><option>NOS</option><option>SET</option><option>BOX</option><option>ROLL</option><option>LTR</option><option>SQM</option><option>PAIR</option></select>
+            </div>
+            <div class="fg"><label>Category</label><input id="m-cat" placeholder="e.g. Furniture, Fixture"></div>
+            <div class="fg"><label class="required">Unit Price (₹)</label><input id="m-price" type="number" min="0" step="0.01" placeholder="0.00"></div>
+            <div class="fg"><label>Tax % (GST)</label>
+              <select id="m-tax"><option value="0">0% (Exempt)</option><option value="5">5%</option><option value="12">12%</option><option value="18" selected>18%</option><option value="28">28%</option></select>
+            </div>
+            <div class="fg"><label>Default Disc%</label><input id="m-disc" type="number" min="0" max="100" placeholder="0" value="0"></div>
+            <div class="fg"><label>Minimum Stock Alert</label><input id="m-minstock" type="number" min="0" placeholder="0"></div>
+            <div class="fg"><label>Current Stock</label><input id="m-stock" type="number" min="0" placeholder="0"></div>
+            <div class="fg"><label>Supplier</label><input id="m-supplier" placeholder="Supplier name"></div>
+          </div>
+          <div class="mt-12 flex gap-8">
+            <button class="btn btn-primary" onclick="saveItem()">💾 Save Item</button>
+            <button class="btn btn-ghost" onclick="clearItemForm()">Clear</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📦 Items List (<span id="item-count">0</span>)</span>
+          <div class="flex gap-8">
+            <input class="search-input" placeholder="Search items..." id="item-search" oninput="renderItemList()" style="min-width:160px">
+          </div>
+        </div>
+        <div class="card-body" style="padding:8px">
+          <div id="item-list-container" style="max-height:420px;overflow-y:auto"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOMERS TAB -->
+  <div class="inner-panel" id="mt-customers">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">➕ Add / Edit Customer</span>
+          <button class="btn btn-ghost btn-sm" onclick="clearCustomerForm()">Clear</button>
+        </div>
+        <div class="card-body">
+          <div class="grid-2 gap-12">
+            <div class="fg"><label class="required">Customer / Company Name</label><input id="c-cname" placeholder="Full name"></div>
+            <div class="fg"><label>Contact Person</label><input id="c-cperson" placeholder="Person name"></div>
+            <div class="fg"><label class="required">Phone</label><input id="c-cphone" placeholder="+91 XXXXXXXXXX"></div>
+            <div class="fg"><label>Email</label><input id="c-cemail" placeholder="email@example.com" type="email"></div>
+            <div class="fg"><label>GST Number</label><input id="c-cgst" placeholder="e.g. 06ABQCS1971A1ZC" style="text-transform:uppercase"></div>
+            <div class="fg"><label>PAN Number</label><input id="c-cpan" placeholder="ABCDE1234F"></div>
+            <div class="fg" style="grid-column:span 2"><label>Address Line 1</label><input id="c-caddr1" placeholder="Street / Building"></div>
+            <div class="fg"><label>City</label><input id="c-ccity" placeholder="City"></div>
+            <div class="fg"><label>State</label><input id="c-cstate" placeholder="State"></div>
+            <div class="fg"><label>PIN Code</label><input id="c-cpin" placeholder="XXXXXX"></div>
+            <div class="fg"><label>Customer Type</label>
+              <select id="c-ctype"><option>Regular</option><option>Premium</option><option>Dealer</option><option>Distributor</option><option>Walk-in</option></select>
+            </div>
+            <div class="fg"><label>Credit Limit (₹)</label><input id="c-climit" type="number" placeholder="0"></div>
+            <div class="fg"><label>Payment Terms</label>
+              <select id="c-cpayterms"><option>Immediate</option><option>7 Days</option><option>15 Days</option><option>30 Days</option><option>45 Days</option><option>60 Days</option></select>
+            </div>
+          </div>
+          <div class="mt-12 flex gap-8">
+            <button class="btn btn-success" onclick="saveCustomer()">💾 Save Customer</button>
+            <button class="btn btn-ghost" onclick="clearCustomerForm()">Clear</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">👥 Customer List (<span id="cust-count">0</span>)</span>
+          <input class="search-input" placeholder="Search customers..." id="cust-search" oninput="renderCustomerList()" style="min-width:160px">
+        </div>
+        <div class="card-body" style="padding:8px">
+          <div id="cust-list-container" style="max-height:420px;overflow-y:auto"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HSN TAB -->
+  <div class="inner-panel" id="mt-hsn">
+    <div class="card">
+      <div class="card-header"><span class="card-title">🔢 HSN Code Master</span><button class="btn btn-primary btn-sm" onclick="saveHSN()">+ Add HSN</button></div>
+      <div class="card-body">
+        <div class="grid-3 gap-12 mb-8">
+          <div class="fg"><label>HSN Code</label><input id="h-code" placeholder="e.g. 9403"></div>
+          <div class="fg"><label>Description</label><input id="h-desc" placeholder="HSN description"></div>
+          <div class="fg"><label>GST Rate</label><select id="h-rate"><option value="0">0%</option><option value="5">5%</option><option value="12">12%</option><option value="18" selected>18%</option><option value="28">28%</option></select></div>
+        </div>
+        <div class="tbl-wrap">
+          <table class="data-tbl">
+            <thead><tr><th>HSN Code</th><th>Description</th><th>GST Rate</th><th>Action</th></tr></thead>
+            <tbody id="hsn-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== NEW CHALLAN ==================== -->
+<div id="page-challan" class="page">
+  <div class="challan-layout">
+    <!-- LEFT SIDE -->
+    <div>
+      <!-- Challan Info -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📋 Challan Information</span>
+          <div class="flex gap-8 items-center">
+            <span id="status-badge" class="badge badge-draft">Draft</span>
+            <button class="btn btn-ghost btn-sm" onclick="newChallan()">🔄 New</button>
+            <button class="btn btn-ghost btn-sm" onclick="duplicateChallan()">⧉ Duplicate</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="grid-4 gap-12">
+            <div class="fg"><label>PO Number</label><input id="ch-po" placeholder="e.g. 26-057"></div>
+            <div class="fg"><label class="required">Challan No</label><input id="ch-no" placeholder="e.g. CH-001"></div>
+            <div class="fg"><label class="required">Date</label><input id="ch-date" type="date"></div>
+            <div class="fg"><label>Status</label>
+              <select id="ch-status" onchange="updateBadge()">
+                <option value="Draft">Draft</option>
+                <option value="Approved">Approved</option>
+                <option value="Dispatched">Dispatched</option>
+                <option value="Delivered">Delivered</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bill To & Ship To -->
+      <div class="grid-2">
+        <div class="card mb-0">
+          <div class="card-header">
+            <span class="card-title">🧾 Bill To</span>
+            <button class="btn-icon btn-xs" onclick="copyBillToShip()" title="Copy to Ship To">⇒</button>
+          </div>
+          <div class="card-body">
+            <div class="fg mb-8"><label>Select Customer</label>
+              <select id="bill-cust" onchange="fillBillTo()">
+                <option value="">-- Select Customer --</option>
+              </select>
+            </div>
+            <div class="grid-2 gap-12">
+              <div class="fg"><label>Contact Person</label><input id="bill-person" placeholder="Name"></div>
+              <div class="fg"><label>Vendor / Company</label><input id="bill-vendor" placeholder="Company name"></div>
+              <div class="fg"><label>Contact No</label><input id="bill-phone" placeholder="Phone"></div>
+              <div class="fg"><label>GST Number</label><input id="bill-gst" placeholder="GST"></div>
+              <div class="fg" style="grid-column:span 2"><label>Address</label><input id="bill-addr" placeholder="Full address"></div>
+              <div class="fg"><label>City</label><input id="bill-city" placeholder="City"></div>
+              <div class="fg"><label>State</label><input id="bill-state" placeholder="State"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card mb-0">
+          <div class="card-header"><span class="card-title">🚚 Ship To</span></div>
+          <div class="card-body">
+            <div class="fg mb-8"><label>Select Customer</label>
+              <select id="ship-cust" onchange="fillShipTo()">
+                <option value="">-- Select Customer --</option>
+              </select>
+            </div>
+            <div class="grid-2 gap-12">
+              <div class="fg"><label>Company</label><input id="ship-company" placeholder="Company"></div>
+              <div class="fg"><label>Person</label><input id="ship-person" placeholder="Contact person"></div>
+              <div class="fg"><label>Contact</label><input id="ship-phone" placeholder="Phone"></div>
+              <div class="fg"><label>GST Number</label><input id="ship-gst" placeholder="GST"></div>
+              <div class="fg" style="grid-column:span 2"><label>Address</label><input id="ship-addr" placeholder="Full address"></div>
+              <div class="fg"><label>City</label><input id="ship-city" placeholder="City"></div>
+              <div class="fg"><label>State</label><input id="ship-state" placeholder="State"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transport -->
+      <div class="card mt-12">
+        <div class="card-header"><span class="card-title">🚛 Transport Details</span></div>
+        <div class="card-body">
+          <div class="grid-4 gap-12">
+            <div class="fg"><label>Transport Name</label><input id="ch-transport" placeholder="Company name"></div>
+            <div class="fg"><label>Vehicle No</label><input id="ch-vehicle" placeholder="HR26AB1234"></div>
+            <div class="fg"><label>Driver Name</label><input id="ch-driver" placeholder="Driver name"></div>
+            <div class="fg"><label>LR Number</label><input id="ch-lr" placeholder="LR/GR Number"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Items Table -->
+      <div class="card mt-12">
+        <div class="card-header">
+          <span class="card-title">📦 Line Items</span>
+          <div class="flex gap-8">
+            <button class="btn btn-primary btn-sm" onclick="addItemRow()">+ Add Row</button>
+            <button class="btn btn-ghost btn-sm" onclick="clearAllRows()">Clear All</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding:8px">
+          <div class="tbl-wrap">
+            <table class="data-tbl" id="items-tbl">
+              <thead>
+                <tr>
+                  <th style="width:32px">SN</th>
+                  <th style="width:90px">Item Code</th>
+                  <th style="width:160px">Description</th>
+                  <th style="width:65px">HSN</th>
+                  <th style="width:55px">Qty</th>
+                  <th style="width:50px">Unit</th>
+                  <th style="width:85px">Unit Price</th>
+                  <th style="width:55px">Disc%</th>
+                  <th style="width:55px">Tax%</th>
+                  <th style="width:75px">Tax Amt</th>
+                  <th style="width:85px">Amount</th>
+                  <th style="width:28px"></th>
+                </tr>
+              </thead>
+              <tbody id="items-tbody"></tbody>
+              <tfoot>
+                <tr id="items-tfoot-row" style="display:none">
+                  <td colspan="4" style="text-align:right;font-weight:700;color:var(--primary);padding:7px 10px">Totals →</td>
+                  <td id="tf-qty" style="font-weight:700;padding:7px 10px;color:var(--primary)"></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td id="tf-tax" style="font-weight:700;padding:7px 10px;color:var(--primary)"></td>
+                  <td id="tf-amt" style="font-weight:700;padding:7px 10px;color:var(--primary)"></td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <div class="mt-8">
+            <button class="btn btn-outline btn-sm" onclick="addItemRow()">+ Add More Rows</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notes & Terms -->
+      <div class="card mt-12">
+        <div class="card-header"><span class="card-title">📝 Notes & Terms</span></div>
+        <div class="card-body">
+          <div class="grid-2 gap-12">
+            <div class="fg"><label>Special Instructions / Notes</label>
+              <textarea id="ch-notes" rows="3" placeholder="Any special instructions..."></textarea>
+            </div>
+            <div class="fg"><label>Terms & Conditions</label>
+              <textarea id="ch-terms" rows="3" placeholder="Terms..."></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL (Sticky Summary) -->
+    <div style="position:sticky;top:16px">
+      <!-- Summary -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">💰 Bill Summary</span></div>
+        <div class="card-body" style="padding:12px">
+          <div class="summary-row normal justify-between">
+            <span class="s-label">Sub Total (before tax)</span>
+            <span class="s-value" id="s-subtotal">₹0.00</span>
+          </div>
+          <div class="summary-row disc-row justify-between">
+            <span class="s-label">(-) Total Discount</span>
+            <span class="s-value" id="s-discount" style="color:#E65100">₹0.00</span>
+          </div>
+          <div class="summary-row normal justify-between">
+            <span class="s-label">Taxable Amount</span>
+            <span class="s-value" id="s-taxable">₹0.00</span>
+          </div>
+          <div class="summary-row tax-row justify-between">
+            <span class="s-label">(+) Total Tax (GST)</span>
+            <span class="s-value" id="s-tax" style="color:var(--primary2)">₹0.00</span>
+          </div>
+          <div class="summary-row normal justify-between">
+            <span class="s-label">Round Off</span>
+            <span class="s-value" id="s-round">₹0.00</span>
+          </div>
+          <div class="summary-row grand-row justify-between">
+            <span class="s-label" style="font-size:13px;font-weight:700">GRAND TOTAL</span>
+            <span class="s-value" id="s-grand" style="font-size:16px">₹0.00</span>
+          </div>
+          <div class="words-box mt-8" id="words-box" style="display:none">
+            <div class="w-label">Amount in Words</div>
+            <div class="w-text" id="words-text"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GST Breakup -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">🧾 GST Breakup</span></div>
+        <div class="card-body" style="padding:8px" id="gst-breakup">
+          <div class="empty-state" style="padding:12px"><p style="font-size:11px">Add items to see GST breakup</p></div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">⚡ Actions</span></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:8px;padding:12px">
+          <button class="btn btn-success w-full" onclick="saveChallan()">💾 Save Challan</button>
+          <button class="btn btn-primary w-full" onclick="openPreview()">👁 Preview PDF</button>
+          <button class="btn btn-warning w-full" onclick="printChallan()">🖨 Print / Download PDF</button>
+          <button class="btn btn-outline w-full" onclick="exportToCSV()">📊 Export CSV</button>
+          <hr class="divider">
+          <button class="btn btn-ghost w-full" onclick="newChallan()">🔄 Clear / New Challan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== CHALLAN HISTORY ==================== -->
+<div id="page-history" class="page">
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">📜 All Challans</span>
+      <div class="flex gap-8 items-center">
+        <button class="btn btn-primary btn-sm" onclick="showPage('challan');newChallan()">+ New</button>
+        <button class="btn btn-ghost btn-sm" onclick="exportAllCSV()">📊 Export All</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="filter-bar">
+        <input class="search-input" placeholder="Search by challan no, customer, PO..." id="h-search" oninput="renderHistory()">
+        <select id="h-status" onchange="renderHistory()" style="padding:8px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:12px;outline:none">
+          <option value="">All Status</option>
+          <option>Draft</option><option>Approved</option><option>Dispatched</option><option>Delivered</option><option>Cancelled</option>
+        </select>
+        <select id="h-sort" onchange="renderHistory()" style="padding:8px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:12px;outline:none">
+          <option value="date-desc">Newest First</option>
+          <option value="date-asc">Oldest First</option>
+          <option value="amount-desc">Amount High-Low</option>
+          <option value="amount-asc">Amount Low-High</option>
+        </select>
+      </div>
+      <div class="tbl-wrap">
+        <table class="data-tbl">
+          <thead>
+            <tr>
+              <th>#</th><th>Challan No</th><th>Date</th><th>Customer</th><th>PO No</th>
+              <th>Items</th><th>Sub Total</th><th>GST</th><th>Grand Total</th><th>Status</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+      </div>
+      <div id="history-empty" class="empty-state" style="display:none">
+        <div class="icon">🔍</div><p>No challans found matching your search</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SETTINGS ==================== -->
+<div id="page-settings" class="page">
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🏢 Company Details</span>
+        <button class="btn btn-primary btn-sm" onclick="saveSettings()">💾 Save</button>
+      </div>
+      <div class="card-body">
+        <div class="grid-2 gap-12">
+          <div class="fg" style="grid-column:span 2"><label>Company Name</label><input id="s-name" value="SPARROW SHOPFITS PVT. LTD."></div>
+          <div class="fg"><label>GST Number</label><input id="s-gst" value="06ABQCS1971A1ZC"></div>
+          <div class="fg"><label>PAN Number</label><input id="s-pan" placeholder="ABCDE1234F"></div>
+          <div class="fg"><label>Phone 1</label><input id="s-phone" value="+91 98992 61440"></div>
+          <div class="fg"><label>Phone 2</label><input id="s-phone2" placeholder="Alternate phone"></div>
+          <div class="fg"><label>Email</label><input id="s-email" value="pmc1@sparrowshopfits.com"></div>
+          <div class="fg"><label>Website</label><input id="s-web" placeholder="www.example.com"></div>
+          <div class="fg" style="grid-column:span 2"><label>Address</label><input id="s-addr" value="1207 DLF, PH-IV, SECTOR-28, GURGAON, HARYANA (122002)"></div>
+          <div class="fg"><label>City</label><input id="s-city" value="Gurgaon"></div>
+          <div class="fg"><label>State</label><input id="s-state" value="Haryana"></div>
+          <div class="fg"><label>PIN Code</label><input id="s-pin" value="122002"></div>
+          <div class="fg"><label>Country</label><input id="s-country" value="India"></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">🏦 Bank Details</span></div>
+        <div class="card-body">
+          <div class="grid-2 gap-12">
+            <div class="fg"><label>Bank Name</label><input id="s-bank" placeholder="e.g. HDFC Bank"></div>
+            <div class="fg"><label>Branch</label><input id="s-branch" placeholder="Branch name"></div>
+            <div class="fg" style="grid-column:span 2"><label>Account Number</label><input id="s-acc" placeholder="Account number"></div>
+            <div class="fg"><label>IFSC Code</label><input id="s-ifsc" placeholder="e.g. HDFC0001234"></div>
+            <div class="fg"><label>Account Type</label><select id="s-acctype"><option>Current</option><option>Savings</option></select></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">📄 Challan Defaults</span></div>
+        <div class="card-body">
+          <div class="grid-2 gap-12">
+            <div class="fg"><label>Challan Prefix</label><input id="s-prefix" value="CH-" placeholder="CH-"></div>
+            <div class="fg"><label>Next Challan No</label><input id="s-nextno" value="001" type="number"></div>
+            <div class="fg" style="grid-column:span 2"><label>Default Terms & Conditions</label>
+              <textarea id="s-terms" rows="3">1. Goods once sold will not be taken back.&#10;2. Subject to GURGAON jurisdiction only.&#10;3. E&OE - Errors & Omissions Excepted.</textarea>
+            </div>
+            <div class="fg" style="grid-column:span 2"><label>Footer Note</label>
+              <input id="s-footer" value="Thank you for your business!">
+            </div>
+          </div>
+          <div class="mt-12"><button class="btn btn-primary" onclick="saveSettings()">💾 Save All Settings</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end app-body -->
+
+<!-- ==================== PDF MODAL ==================== -->
+<div class="modal-overlay" id="pdf-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>📄 Delivery Challan Preview</h3>
+      <div class="modal-actions">
+        <button class="btn btn-sm" style="background:#fff;color:#0D47A1" onclick="printChallan()">🖨 Print / PDF</button>
+        <button class="btn btn-sm" style="background:rgba(255,255,255,0.15);color:#fff" onclick="closeModal()">✕ Close</button>
+      </div>
+    </div>
+    <div id="pdf-content" style="max-height:80vh;overflow-y:auto"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== DATA STORE ====================
+let DB = {
+  items: [
+    {code:'BOAT-001',desc:'Boat Shaped Display Unit',hsn:'9403',hsnDesc:'Furniture of other materials',unit:'PCS',price:20000,tax:18,disc:0,cat:'Display',stock:10,minstock:2,supplier:'ABC Suppliers'},
+    {code:'NIKE-001',desc:'Nike Brand Retail Fixture',hsn:'9403',hsnDesc:'Furniture of other materials',unit:'PCS',price:3000,tax:18,disc:0,cat:'Fixture',stock:25,minstock:5,supplier:'XYZ Traders'},
+    {code:'NIE-001',desc:'NIE Display Stand',hsn:'9403',hsnDesc:'Furniture of other materials',unit:'PCS',price:1500,tax:18,disc:0,cat:'Stand',stock:15,minstock:3,supplier:'ABC Suppliers'},
+    {code:'SHL-001',desc:'Wall Mounted Shelf Unit',hsn:'9403',hsnDesc:'Furniture',unit:'PCS',price:2500,tax:18,disc:5,cat:'Shelf',stock:8,minstock:2,supplier:'Shelf Co'},
+    {code:'RCK-001',desc:'Garment Rack - Single Bar',hsn:'7326',hsnDesc:'Articles of iron or steel',unit:'PCS',price:1800,tax:18,disc:0,cat:'Rack',stock:20,minstock:4,supplier:'Metal Works'},
+  ],
+  customers: [
+    {name:'SPARROW SHOPFITS PVT. LTD.',person:'Saurabh Singh',phone:'6390630019',email:'',gst:'06ABQCS1971A1ZC',pan:'',addr1:'1207 DLF, SECTOR-28',city:'Gurgaon',state:'Haryana',pin:'122002',type:'Regular',limit:500000,payterms:'30 Days'},
+    {name:'Nike India Pvt. Ltd.',person:'Rajesh Kumar',phone:'9876543210',email:'rajesh@nike.in',gst:'07AABCN1234A1ZB',pan:'',addr1:'Nike House, Connaught Place',city:'New Delhi',state:'Delhi',pin:'110001',type:'Premium',limit:1000000,payterms:'45 Days'},
+  ],
+  hsn: [
+    {code:'9403',desc:'Furniture of other materials including cane, osier, bamboo or similar materials',rate:18},
+    {code:'7326',desc:'Other articles of iron or steel',rate:18},
+    {code:'3926',desc:'Other articles of plastics',rate:18},
+    {code:'4421',desc:'Other articles of wood',rate:12},
+    {code:'6306',desc:'Tarpaulins, awnings and sunblinds',rate:12},
+    {code:'8302',desc:'Base metal mountings, fittings and similar articles',rate:18},
+    {code:'4901',desc:'Printed books, brochures, leaflets',rate:5},
+    {code:'9404',desc:'Mattress supports; articles of bedding',rate:12},
+  ],
+  challans: [],
+  settings: {
+    name:'SPARROW SHOPFITS PVT. LTD.',gst:'06ABQCS1971A1ZC',pan:'',
+    phone:'+91 98992 61440',phone2:'',email:'pmc1@sparrowshopfits.com',web:'',
+    addr:'1207 DLF, PH-IV, SECTOR-28, GURGAON, HARYANA (122002)',
+    city:'Gurgaon',state:'Haryana',pin:'122002',country:'India',
+    bank:'',branch:'',acc:'',ifsc:'',acctype:'Current',
+    prefix:'CH-',nextno:1,
+    terms:'1. Goods once sold will not be taken back.\n2. Subject to GURGAON jurisdiction only.\n3. E&OE - Errors & Omissions Excepted.',
+    footer:'Thank you for your business!'
+  }
+};
+
+let currentChallan = {};
+let editingChallanNo = null;
+let rowCounter = 0;
+
+// ==================== PAGE NAVIGATION ====================
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(x => x.classList.remove('active'));
+  const pg = document.getElementById('page-' + p);
+  if(pg) pg.classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => {
+    if(t.textContent.toLowerCase().includes(p === 'settings' ? 'setting' : p.slice(0,4))) t.classList.add('active');
+  });
+  if(p === 'dashboard') renderDashboard();
+  if(p === 'master') { renderItemList(); renderCustomerList(); renderHSNTable(); }
+  if(p === 'history') renderHistory();
+  if(p === 'challan') { populateDropdowns(); }
+  if(p === 'settings') loadSettings();
+}
+
+function showMasterTab(tab) {
+  document.querySelectorAll('.inner-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.inner-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('mt-' + tab).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ==================== TOAST ====================
+function toast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.innerHTML = (type==='success'?'✅ ':type==='error'?'❌ ':'ℹ️ ') + msg;
+  t.className = 'toast ' + type + ' show';
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ==================== ITEMS MASTER ====================
+function saveItem() {
+  const code = document.getElementById('m-icode').value.trim();
+  const desc = document.getElementById('m-idesc').value.trim();
+  const hsn  = document.getElementById('m-hsn').value.trim();
+  if (!code || !desc) { toast('Item Code & Description required', 'error'); return; }
+  const item = {
+    code, desc, hsn,
+    hsnDesc: document.getElementById('m-hsn-desc').value,
+    unit: document.getElementById('m-unit').value,
+    cat: document.getElementById('m-cat').value,
+    price: parseFloat(document.getElementById('m-price').value) || 0,
+    tax: parseFloat(document.getElementById('m-tax').value) || 0,
+    disc: parseFloat(document.getElementById('m-disc').value) || 0,
+    minstock: parseInt(document.getElementById('m-minstock').value) || 0,
+    stock: parseInt(document.getElementById('m-stock').value) || 0,
+    supplier: document.getElementById('m-supplier').value,
+  };
+  const idx = DB.items.findIndex(x => x.code === code);
+  if(idx >= 0) { DB.items[idx] = item; toast('Item updated!'); }
+  else { DB.items.push(item); toast('Item added!'); }
+  renderItemList();
+  clearItemForm();
+}
+
+function clearItemForm() {
+  ['m-icode','m-idesc','m-hsn','m-hsn-desc','m-cat','m-price','m-minstock','m-stock','m-supplier'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('m-disc').value = '0';
+  document.getElementById('m-tax').value = '18';
+  document.getElementById('m-unit').value = 'PCS';
+}
+
+function editItem(code) {
+  const it = DB.items.find(x => x.code === code);
+  if(!it) return;
+  document.getElementById('m-icode').value = it.code;
+  document.getElementById('m-idesc').value = it.desc;
+  document.getElementById('m-hsn').value = it.hsn;
+  document.getElementById('m-hsn-desc').value = it.hsnDesc || '';
+  document.getElementById('m-unit').value = it.unit;
+  document.getElementById('m-cat').value = it.cat || '';
+  document.getElementById('m-price').value = it.price;
+  document.getElementById('m-tax').value = it.tax;
+  document.getElementById('m-disc').value = it.disc;
+  document.getElementById('m-minstock').value = it.minstock || 0;
+  document.getElementById('m-stock').value = it.stock || 0;
+  document.getElementById('m-supplier').value = it.supplier || '';
+  showMasterTab('items');
+  toast('Item loaded for editing', 'info');
+}
+
+function deleteItem(code) {
+  if(!confirm('Delete item ' + code + '?')) return;
+  DB.items = DB.items.filter(x => x.code !== code);
+  renderItemList();
+  toast('Item deleted', 'error');
+}
+
+function renderItemList() {
+  const search = (document.getElementById('item-search')?.value || '').toLowerCase();
+  const filtered = DB.items.filter(it =>
+    it.code.toLowerCase().includes(search) ||
+    it.desc.toLowerCase().includes(search) ||
+    (it.hsn||'').includes(search)
+  );
+  document.getElementById('item-count').textContent = DB.items.length;
+  document.getElementById('d-items') && (document.getElementById('d-items').textContent = DB.items.length);
+  const c = document.getElementById('item-list-container');
+  if(!filtered.length) {
+    c.innerHTML = '<div class="empty-state"><div class="icon">📦</div><p>No items found</p></div>';
+    return;
+  }
+  c.innerHTML = `<table class="data-tbl"><thead><tr><th>Code</th><th>Description</th><th>HSN</th><th>Unit</th><th>Price</th><th>Tax%</th><th>Stock</th><th>Actions</th></tr></thead><tbody>`+
+    filtered.map(it => `<tr>
+      <td><span class="tag tag-blue">${it.code}</span></td>
+      <td>${it.desc}</td><td>${it.hsn||'-'}</td><td>${it.unit}</td>
+      <td style="font-weight:700">₹${it.price.toLocaleString('en-IN')}</td>
+      <td>${it.tax}%</td>
+      <td style="color:${it.stock<=(it.minstock||0)&&it.stock>0?'#E65100':it.stock===0?'#C62828':'#2E7D32'};font-weight:600">${it.stock||0}</td>
+      <td><div class="flex gap-8">
+        <button class="btn btn-xs btn-outline" onclick="editItem('${it.code}')">✏️</button>
+        <button class="btn btn-xs btn-danger" onclick="deleteItem('${it.code}')">🗑</button>
+      </div></td>
+    </tr>`).join('') + `</tbody></table>`;
+}
+
+// ==================== CUSTOMER MASTER ====================
+function saveCustomer() {
+  const name = document.getElementById('c-cname').value.trim();
+  if(!name) { toast('Customer name required', 'error'); return; }
+  const cust = {
+    name, person: document.getElementById('c-cperson').value,
+    phone: document.getElementById('c-cphone').value,
+    email: document.getElementById('c-cemail').value,
+    gst: document.getElementById('c-cgst').value.toUpperCase(),
+    pan: document.getElementById('c-cpan').value.toUpperCase(),
+    addr1: document.getElementById('c-caddr1').value,
+    city: document.getElementById('c-ccity').value,
+    state: document.getElementById('c-cstate').value,
+    pin: document.getElementById('c-cpin').value,
+    type: document.getElementById('c-ctype').value,
+    limit: parseFloat(document.getElementById('c-climit').value) || 0,
+    payterms: document.getElementById('c-cpayterms').value,
+  };
+  const idx = DB.customers.findIndex(x => x.name === name);
+  if(idx >= 0) { DB.customers[idx] = cust; toast('Customer updated!'); }
+  else { DB.customers.push(cust); toast('Customer added!'); }
+  renderCustomerList();
+}
+
+function clearCustomerForm() {
+  ['c-cname','c-cperson','c-cphone','c-cemail','c-cgst','c-cpan','c-caddr1','c-ccity','c-cstate','c-cpin','c-climit'].forEach(id => document.getElementById(id).value = '');
+}
+
+function editCustomer(name) {
+  const c = DB.customers.find(x => x.name === name);
+  if(!c) return;
+  document.getElementById('c-cname').value = c.name;
+  document.getElementById('c-cperson').value = c.person||'';
+  document.getElementById('c-cphone').value = c.phone||'';
+  document.getElementById('c-cemail').value = c.email||'';
+  document.getElementById('c-cgst').value = c.gst||'';
+  document.getElementById('c-cpan').value = c.pan||'';
+  document.getElementById('c-caddr1').value = c.addr1||'';
+  document.getElementById('c-ccity').value = c.city||'';
+  document.getElementById('c-cstate').value = c.state||'';
+  document.getElementById('c-cpin').value = c.pin||'';
+  document.getElementById('c-ctype').value = c.type||'Regular';
+  document.getElementById('c-climit').value = c.limit||0;
+  document.getElementById('c-cpayterms').value = c.payterms||'Immediate';
+  showMasterTab('customers');
+}
+
+function deleteCustomer(name) {
+  if(!confirm('Delete customer ' + name + '?')) return;
+  DB.customers = DB.customers.filter(x => x.name !== name);
+  renderCustomerList();
+  toast('Customer deleted', 'error');
+}
+
+function renderCustomerList() {
+  const search = (document.getElementById('cust-search')?.value || '').toLowerCase();
+  const filtered = DB.customers.filter(c => c.name.toLowerCase().includes(search) || (c.phone||'').includes(search) || (c.city||'').toLowerCase().includes(search));
+  document.getElementById('cust-count').textContent = DB.customers.length;
+  const c = document.getElementById('cust-list-container');
+  if(!filtered.length) {
+    c.innerHTML = '<div class="empty-state"><div class="icon">👥</div><p>No customers found</p></div>';
+    return;
+  }
+  c.innerHTML = `<table class="data-tbl"><thead><tr><th>Name</th><th>Contact</th><th>Phone</th><th>GST</th><th>City</th><th>Type</th><th>Actions</th></tr></thead><tbody>`+
+    filtered.map(ct => `<tr>
+      <td style="font-weight:700">${ct.name}</td>
+      <td>${ct.person||'-'}</td>
+      <td>${ct.phone||'-'}</td>
+      <td style="font-size:10px">${ct.gst||'-'}</td>
+      <td>${ct.city||'-'}</td>
+      <td><span class="tag ${ct.type==='Premium'?'tag-orange':ct.type==='Dealer'?'tag-green':'tag-blue'}">${ct.type||'Regular'}</span></td>
+      <td><div class="flex gap-8">
+        <button class="btn btn-xs btn-outline" onclick="editCustomer('${ct.name.replace(/'/g,"\\'")}')">✏️</button>
+        <button class="btn btn-xs btn-danger" onclick="deleteCustomer('${ct.name.replace(/'/g,"\\'")}')">🗑</button>
+      </div></td>
+    </tr>`).join('') + `</tbody></table>`;
+}
+
+// ==================== HSN MASTER ====================
+function saveHSN() {
+  const code = document.getElementById('h-code').value.trim();
+  const desc = document.getElementById('h-desc').value.trim();
+  if(!code || !desc) { toast('HSN code and description required', 'error'); return; }
+  const hsn = {code, desc, rate: parseFloat(document.getElementById('h-rate').value) || 0};
+  const idx = DB.hsn.findIndex(x => x.code === code);
+  if(idx >= 0) DB.hsn[idx] = hsn; else DB.hsn.push(hsn);
+  renderHSNTable();
+  document.getElementById('h-code').value = '';
+  document.getElementById('h-desc').value = '';
+  toast('HSN saved!');
+}
+
+function renderHSNTable() {
+  document.getElementById('hsn-table-body').innerHTML = DB.hsn.map((h,i) =>
+    `<tr><td><span class="tag tag-blue">${h.code}</span></td><td>${h.desc}</td><td>${h.rate}%</td>
+    <td><button class="btn btn-xs btn-danger" onclick="DB.hsn.splice(${i},1);renderHSNTable()">🗑</button></td></tr>`
+  ).join('');
+}
+
+function suggestHSN(code, targetId) {
+  const h = DB.hsn.find(x => x.code === code);
+  if(h) {
+    document.getElementById(targetId).value = h.desc;
+    const taxEl = document.getElementById('m-tax');
+    if(taxEl) taxEl.value = h.rate;
+  }
+}
+
+// ==================== CHALLAN FORM ====================
+function populateDropdowns() {
+  const opts = '<option value="">-- Select --</option>' + DB.customers.map(c => `<option value="${c.name.replace(/"/g,'&quot;')}">${c.name}</option>`).join('');
+  document.getElementById('bill-cust').innerHTML = opts;
+  document.getElementById('ship-cust').innerHTML = opts;
+}
+
+function fillBillTo() {
+  const name = document.getElementById('bill-cust').value;
+  const c = DB.customers.find(x => x.name === name);
+  if(!c) return;
+  document.getElementById('bill-person').value = c.person||'';
+  document.getElementById('bill-vendor').value = c.name||'';
+  document.getElementById('bill-phone').value = c.phone||'';
+  document.getElementById('bill-gst').value = c.gst||'';
+  document.getElementById('bill-addr').value = c.addr1||'';
+  document.getElementById('bill-city').value = c.city||'';
+  document.getElementById('bill-state').value = c.state||'';
+}
+
+function fillShipTo() {
+  const name = document.getElementById('ship-cust').value;
+  const c = DB.customers.find(x => x.name === name);
+  if(!c) return;
+  document.getElementById('ship-company').value = c.name||'';
+  document.getElementById('ship-person').value = c.person||'';
+  document.getElementById('ship-phone').value = c.phone||'';
+  document.getElementById('ship-gst').value = c.gst||'';
+  document.getElementById('ship-addr').value = c.addr1||'';
+  document.getElementById('ship-city').value = c.city||'';
+  document.getElementById('ship-state').value = c.state||'';
+}
+
+function copyBillToShip() {
+  document.getElementById('ship-company').value = document.getElementById('bill-vendor').value;
+  document.getElementById('ship-person').value = document.getElementById('bill-person').value;
+  document.getElementById('ship-phone').value = document.getElementById('bill-phone').value;
+  document.getElementById('ship-gst').value = document.getElementById('bill-gst').value;
+  document.getElementById('ship-addr').value = document.getElementById('bill-addr').value;
+  document.getElementById('ship-city').value = document.getElementById('bill-city').value;
+  document.getElementById('ship-state').value = document.getElementById('bill-state').value;
+  toast('Copied to Ship To', 'info');
+}
+
+function updateBadge() {
+  const v = document.getElementById('ch-status').value;
+  const badge = document.getElementById('status-badge');
+  badge.className = 'badge badge-' + v.toLowerCase();
+  badge.textContent = v;
+}
+
+// ==================== LINE ITEMS ====================
+function addItemRow(data) {
+  rowCounter++;
+  const n = rowCounter;
+  const tbody = document.getElementById('items-tbody');
+  const tr = document.createElement('tr');
+  tr.id = 'r-' + n;
+  tr.innerHTML = `
+    <td style="text-align:center;font-weight:700;color:var(--text3);font-size:11px">${tbody.children.length+1}</td>
+    <td>
+      <input id="ri-code-${n}" placeholder="Code" style="width:85px" oninput="filterCodes(${n})" onchange="autoFill(${n})" list="dl-${n}">
+      <datalist id="dl-${n}">${DB.items.map(it=>`<option value="${it.code}">${it.desc}</option>`).join('')}</datalist>
+    </td>
+    <td><input id="ri-desc-${n}" placeholder="Description" style="width:155px"></td>
+    <td><input id="ri-hsn-${n}" placeholder="HSN" style="width:60px"></td>
+    <td><input id="ri-qty-${n}" type="number" min="0" step="0.001" value="${data?data.qty:1}" style="width:52px" oninput="calcRow(${n})"></td>
+    <td><select id="ri-unit-${n}" style="width:48px"><option>PCS</option><option>KG</option><option>MTR</option><option>NOS</option><option>SET</option><option>BOX</option><option>ROLL</option><option>LTR</option><option>SQM</option></select></td>
+    <td><input id="ri-price-${n}" type="number" min="0" step="0.01" value="${data?data.price:''}" placeholder="0.00" style="width:80px" oninput="calcRow(${n})"></td>
+    <td><input id="ri-disc-${n}" type="number" min="0" max="100" step="0.01" value="${data?data.disc:0}" style="width:50px" oninput="calcRow(${n})"></td>
+    <td><select id="ri-tax-${n}" style="width:52px" onchange="calcRow(${n})">
+      <option value="0">0%</option><option value="5">5%</option>
+      <option value="12">12%</option><option value="18" ${(!data||data.tax==18)?'selected':''}>18%</option>
+      <option value="28" ${data&&data.tax==28?'selected':''}>28%</option>
+    </select></td>
+    <td><input id="ri-taxa-${n}" type="number" readonly class="data-tbl tbody td input" style="width:70px;background:#EEF7FF;color:var(--primary);font-weight:700;border:1.5px solid #BBDEFB;border-radius:5px;padding:5px 6px;font-size:11px"></td>
+    <td><input id="ri-amt-${n}" type="number" readonly style="width:80px;background:#E8F5E9;color:var(--success2);font-weight:800;border:1.5px solid #A5D6A7;border-radius:5px;padding:5px 6px;font-size:11px"></td>
+    <td><button class="btn btn-xs btn-danger" onclick="removeRow(${n})" style="padding:3px 6px">✕</button></td>`;
+  tbody.appendChild(tr);
+
+  if(data) {
+    document.getElementById('ri-code-'+n).value = data.code||'';
+    document.getElementById('ri-desc-'+n).value = data.desc||'';
+    document.getElementById('ri-hsn-'+n).value = data.hsn||'';
+    document.getElementById('ri-unit-'+n).value = data.unit||'PCS';
+    document.getElementById('ri-tax-'+n).value = data.tax||18;
+    calcRow(n);
+  }
+  renumberRows();
+}
+
+function filterCodes(n) {
+  const val = document.getElementById('ri-code-'+n).value.toLowerCase();
+  const dl = document.getElementById('dl-'+n);
+  dl.innerHTML = DB.items
+    .filter(it => it.code.toLowerCase().includes(val) || it.desc.toLowerCase().includes(val))
+    .map(it => `<option value="${it.code}">${it.desc}</option>`).join('');
+}
+
+function autoFill(n) {
+  const code = document.getElementById('ri-code-'+n).value.trim();
+  const it = DB.items.find(x => x.code === code);
+  if(!it) return;
+  document.getElementById('ri-desc-'+n).value = it.desc;
+  document.getElementById('ri-hsn-'+n).value = it.hsn||'';
+  document.getElementById('ri-price-'+n).value = it.price;
+  document.getElementById('ri-disc-'+n).value = it.disc||0;
+  document.getElementById('ri-tax-'+n).value = it.tax||18;
+  document.getElementById('ri-unit-'+n).value = it.unit||'PCS';
+  calcRow(n);
+}
+
+function calcRow(n) {
+  const qty   = parseFloat(document.getElementById('ri-qty-'+n)?.value) || 0;
+  const price = parseFloat(document.getElementById('ri-price-'+n)?.value) || 0;
+  const disc  = parseFloat(document.getElementById('ri-disc-'+n)?.value) || 0;
+  const tax   = parseFloat(document.getElementById('ri-tax-'+n)?.value) || 0;
+  const base  = qty * price;
+  const discAmt = base * (disc / 100);
+  const taxable = base - discAmt;
+  const taxAmt  = taxable * (tax / 100);
+  const amount  = taxable + taxAmt;
+  const taxaEl = document.getElementById('ri-taxa-'+n);
+  const amtEl  = document.getElementById('ri-amt-'+n);
+  if(taxaEl) taxaEl.value = taxAmt.toFixed(2);
+  if(amtEl)  amtEl.value  = amount.toFixed(2);
+  calcTotals();
+}
+
+function removeRow(n) {
+  const row = document.getElementById('r-'+n);
+  if(row) row.remove();
+  renumberRows();
+  calcTotals();
+}
+
+function clearAllRows() {
+  document.getElementById('items-tbody').innerHTML = '';
+  rowCounter = 0;
+  calcTotals();
+}
+
+function renumberRows() {
+  document.querySelectorAll('#items-tbody tr').forEach((tr,i) => {
+    if(tr.cells[0]) tr.cells[0].textContent = i + 1;
+  });
+}
+
+function getRows() {
+  const rows = [];
+  document.querySelectorAll('#items-tbody tr').forEach(tr => {
+    const n = tr.id.replace('r-', '');
+    const code = document.getElementById('ri-code-'+n)?.value || '';
+    const desc = document.getElementById('ri-desc-'+n)?.value || '';
+    const qty  = parseFloat(document.getElementById('ri-qty-'+n)?.value) || 0;
+    const price = parseFloat(document.getElementById('ri-price-'+n)?.value) || 0;
+    rows.push({
+      n, sn: rows.length+1, code, desc,
+      hsn:  document.getElementById('ri-hsn-'+n)?.value || '',
+      qty, unit: document.getElementById('ri-unit-'+n)?.value || 'PCS',
+      price, disc: parseFloat(document.getElementById('ri-disc-'+n)?.value)||0,
+      tax:  parseFloat(document.getElementById('ri-tax-'+n)?.value)||0,
+      taxAmt: parseFloat(document.getElementById('ri-taxa-'+n)?.value)||0,
+      amount: parseFloat(document.getElementById('ri-amt-'+n)?.value)||0,
+    });
+  });
+  return rows.filter(r => r.code || r.qty > 0);
+}
+
+function calcTotals() {
+  const rows = getRows();
+  let subTotal = 0, totalDisc = 0, totalTax = 0, totalQty = 0;
+  const gstMap = {};
+
+  rows.forEach(r => {
+    const base = r.qty * r.price;
+    const discAmt = base * (r.disc / 100);
+    const taxable = base - discAmt;
+    subTotal  += taxable;
+    totalDisc += discAmt;
+    totalTax  += r.taxAmt;
+    totalQty  += r.qty;
+    const key = r.tax + '%';
+    if(!gstMap[key]) gstMap[key] = { rate: r.tax, taxable: 0, tax: 0 };
+    gstMap[key].taxable += taxable;
+    gstMap[key].tax += r.taxAmt;
+  });
+
+  const grand    = subTotal + totalTax;
+  const rounded  = Math.round(grand);
+  const roundOff = rounded - grand;
+  const discTotal = rows.reduce((s,r) => s + r.qty*r.price*(r.disc/100), 0);
+
+  document.getElementById('s-subtotal').textContent = '₹' + (subTotal + discTotal).toFixed(2);
+  document.getElementById('s-discount').textContent = '-₹' + discTotal.toFixed(2);
+  document.getElementById('s-taxable').textContent  = '₹' + subTotal.toFixed(2);
+  document.getElementById('s-tax').textContent      = '₹' + totalTax.toFixed(2);
+  document.getElementById('s-round').textContent    = (roundOff >= 0 ? '+' : '') + '₹' + roundOff.toFixed(2);
+  document.getElementById('s-grand').textContent    = '₹' + rounded.toLocaleString('en-IN') + '.00';
+
+  // Footer totals
+  if(rows.length > 0) {
+    document.getElementById('items-tfoot-row').style.display = '';
+    document.getElementById('tf-qty').textContent  = totalQty % 1 === 0 ? totalQty : totalQty.toFixed(2);
+    document.getElementById('tf-tax').textContent  = '₹' + totalTax.toFixed(2);
+    document.getElementById('tf-amt').textContent  = '₹' + grand.toFixed(2);
+  } else {
+    document.getElementById('items-tfoot-row').style.display = 'none';
+  }
+
+  // Words
+  if(rounded > 0) {
+    document.getElementById('words-box').style.display = '';
+    document.getElementById('words-text').textContent = numberToWords(rounded) + ' Only';
+  } else {
+    document.getElementById('words-box').style.display = 'none';
+  }
+
+  // GST Breakup
+  const gstEl = document.getElementById('gst-breakup');
+  if(Object.keys(gstMap).length === 0) {
+    gstEl.innerHTML = '<div class="empty-state" style="padding:12px"><p style="font-size:11px">Add items to see GST breakup</p></div>';
+  } else {
+    gstEl.innerHTML = `<table class="data-tbl"><thead><tr><th>GST%</th><th>Taxable</th><th>CGST</th><th>SGST</th><th>Total GST</th></tr></thead><tbody>`+
+      Object.values(gstMap).map(g =>
+        `<tr><td style="font-weight:700">${g.rate}%</td>
+        <td>₹${g.taxable.toFixed(2)}</td>
+        <td>₹${(g.tax/2).toFixed(2)}</td>
+        <td>₹${(g.tax/2).toFixed(2)}</td>
+        <td style="font-weight:700;color:var(--primary)">₹${g.tax.toFixed(2)}</td></tr>`
+      ).join('') +
+      `<tr style="background:#E3F2FD"><td style="font-weight:700">Total</td>
+       <td style="font-weight:700">₹${subTotal.toFixed(2)}</td>
+       <td style="font-weight:700">₹${(totalTax/2).toFixed(2)}</td>
+       <td style="font-weight:700">₹${(totalTax/2).toFixed(2)}</td>
+       <td style="font-weight:800;color:var(--primary)">₹${totalTax.toFixed(2)}</td></tr>
+      </tbody></table>`;
+  }
+}
+
+// ==================== SAVE / LOAD CHALLAN ====================
+function getChallanObject() {
+  const rows = getRows();
+  const grand = parseFloat(document.getElementById('s-grand').textContent.replace(/[₹,]/g,'')) || 0;
+  const subTotal = parseFloat(document.getElementById('s-subtotal').textContent.replace(/[₹,]/g,'')) || 0;
+  const taxTotal = parseFloat(document.getElementById('s-tax').textContent.replace(/[₹,]/g,'')) || 0;
+  const discTotal = parseFloat(document.getElementById('s-discount').textContent.replace(/[-₹,]/g,'')) || 0;
+  const roundOff = document.getElementById('s-round').textContent;
+  return {
+    no: document.getElementById('ch-no').value.trim(),
+    po: document.getElementById('ch-po').value.trim(),
+    date: document.getElementById('ch-date').value,
+    status: document.getElementById('ch-status').value,
+    billPerson: document.getElementById('bill-person').value,
+    billVendor: document.getElementById('bill-vendor').value,
+    billPhone: document.getElementById('bill-phone').value,
+    billGst: document.getElementById('bill-gst').value,
+    billAddr: document.getElementById('bill-addr').value,
+    billCity: document.getElementById('bill-city').value,
+    billState: document.getElementById('bill-state').value,
+    shipCompany: document.getElementById('ship-company').value,
+    shipPerson: document.getElementById('ship-person').value,
+    shipPhone: document.getElementById('ship-phone').value,
+    shipGst: document.getElementById('ship-gst').value,
+    shipAddr: document.getElementById('ship-addr').value,
+    shipCity: document.getElementById('ship-city').value,
+    shipState: document.getElementById('ship-state').value,
+    transport: document.getElementById('ch-transport').value,
+    vehicle: document.getElementById('ch-vehicle').value,
+    driver: document.getElementById('ch-driver').value,
+    lr: document.getElementById('ch-lr').value,
+    notes: document.getElementById('ch-notes').value,
+    terms: document.getElementById('ch-terms').value,
+    items: rows,
+    subTotal, discTotal, taxTotal, roundOff, grand,
+    words: document.getElementById('words-text').textContent,
+    savedAt: new Date().toISOString(),
+  };
+}
+
+function saveChallan() {
+  const data = getChallanObject();
+  if(!data.no) { toast('Please enter Challan Number', 'error'); return; }
+  if(!data.items.length) { toast('Add at least one item', 'error'); return; }
+  const idx = DB.challans.findIndex(x => x.no === data.no);
+  if(idx >= 0) { DB.challans[idx] = data; toast('Challan updated: ' + data.no); }
+  else { DB.challans.push(data); toast('Challan saved: ' + data.no); }
+  updateDashboard();
+  // Auto-increment next challan number
+  const n = parseInt(DB.settings.nextno) || 1;
+  DB.settings.nextno = n + 1;
+}
+
+function loadChallanIntoForm(no) {
+  const data = DB.challans.find(x => x.no === no);
+  if(!data) return;
+  showPage('challan');
+  setTimeout(() => {
+    const fields = {
+      'ch-no':data.no,'ch-po':data.po,'ch-date':data.date,'ch-status':data.status,
+      'bill-person':data.billPerson,'bill-vendor':data.billVendor,'bill-phone':data.billPhone,
+      'bill-gst':data.billGst,'bill-addr':data.billAddr,'bill-city':data.billCity,'bill-state':data.billState,
+      'ship-company':data.shipCompany,'ship-person':data.shipPerson,'ship-phone':data.shipPhone,
+      'ship-gst':data.shipGst,'ship-addr':data.shipAddr,'ship-city':data.shipCity,'ship-state':data.shipState,
+      'ch-transport':data.transport,'ch-vehicle':data.vehicle,'ch-driver':data.driver,'ch-lr':data.lr,
+      'ch-notes':data.notes,'ch-terms':data.terms,
+    };
+    Object.keys(fields).forEach(id => { const el = document.getElementById(id); if(el) el.value = fields[id]||''; });
+    updateBadge();
+    document.getElementById('items-tbody').innerHTML = '';
+    rowCounter = 0;
+    (data.items||[]).forEach(it => addItemRow(it));
+    toast('Challan ' + no + ' loaded', 'info');
+  }, 100);
+}
+
+function newChallan() {
+  const fields = ['ch-no','ch-po','bill-person','bill-vendor','bill-phone','bill-gst','bill-addr','bill-city','bill-state',
+    'ship-company','ship-person','ship-phone','ship-gst','ship-addr','ship-city','ship-state',
+    'ch-transport','ch-vehicle','ch-driver','ch-lr','ch-notes','ch-terms'];
+  fields.forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+  document.getElementById('ch-status').value = 'Draft';
+  document.getElementById('ch-date').valueAsDate = new Date();
+  document.getElementById('bill-cust').value = '';
+  document.getElementById('ship-cust').value = '';
+  updateBadge();
+  // Auto-generate challan number
+  const prefix = DB.settings.prefix || 'CH-';
+  const nextNo = String(DB.settings.nextno || 1).padStart(3, '0');
+  document.getElementById('ch-no').value = prefix + nextNo;
+  document.getElementById('ch-terms').value = DB.settings.terms || '';
+  document.getElementById('items-tbody').innerHTML = '';
+  rowCounter = 0;
+  addItemRow(); addItemRow(); addItemRow();
+}
+
+function duplicateChallan() {
+  const data = getChallanObject();
+  data.no = DB.settings.prefix + String(DB.settings.nextno || 1).padStart(3,'0');
+  document.getElementById('ch-no').value = data.no;
+  document.getElementById('ch-status').value = 'Draft';
+  document.getElementById('ch-date').valueAsDate = new Date();
+  updateBadge();
+  toast('Challan duplicated with new number', 'info');
+}
+
+// ==================== DASHBOARD ====================
+function renderDashboard() {
+  updateDashboard();
+  const recent = document.getElementById('recent-list');
+  if(!DB.challans.length) {
+    recent.innerHTML = '<div class="empty-state"><div class="icon">📭</div><p>No challans yet. Create your first!</p></div>';
+    return;
+  }
+  recent.innerHTML = [...DB.challans].reverse().slice(0,6).map(c =>
+    `<div class="list-item" onclick="loadChallanIntoForm('${c.no}')">
+      <div class="list-item-left">
+        <div style="font-weight:700;font-size:13px">${c.no} <span style="color:var(--text3);font-size:11px;font-weight:400">| ${fmtDate(c.date)}</span></div>
+        <div style="font-size:11px;color:var(--text3)">${c.billVendor||c.billPerson||'No customer'} ${c.po?'| PO: '+c.po:''}</div>
+      </div>
+      <div class="list-item-right">
+        <span style="font-weight:800;color:var(--primary);font-size:14px">₹${c.grand.toLocaleString('en-IN')}</span>
+        <span class="badge badge-${c.status.toLowerCase()}">${c.status}</span>
+      </div>
+    </div>`
+  ).join('');
+}
+
+function updateDashboard() {
+  document.getElementById('d-total').textContent    = DB.challans.length;
+  document.getElementById('d-approved').textContent = DB.challans.filter(x => x.status==='Approved').length;
+  document.getElementById('d-pending').textContent  = DB.challans.filter(x => x.status==='Draft').length;
+  document.getElementById('d-items').textContent    = DB.items.length;
+  const total = DB.challans.reduce((s,c) => s + (c.grand||0), 0);
+  document.getElementById('d-amount').textContent   = '₹' + total.toLocaleString('en-IN');
+
+  // Monthly summary
+  const now = new Date(); const m = now.getMonth(); const y = now.getFullYear();
+  const monthChallans = DB.challans.filter(c => { const d = new Date(c.date); return d.getMonth()===m && d.getFullYear()===y; });
+  const monthTotal = monthChallans.reduce((s,c) => s + (c.grand||0), 0);
+  const el = document.getElementById('monthly-summary');
+  if(el) el.innerHTML = `
+    <div class="grid-3 gap-12">
+      <div style="background:var(--primary-light);border-radius:8px;padding:12px;text-align:center">
+        <div style="font-size:20px;font-weight:800;color:var(--primary)">${monthChallans.length}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:2px">This Month</div>
+      </div>
+      <div style="background:var(--success-light);border-radius:8px;padding:12px;text-align:center">
+        <div style="font-size:16px;font-weight:800;color:var(--success2)">₹${monthTotal.toLocaleString('en-IN')}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:2px">Month Value</div>
+      </div>
+      <div style="background:var(--warning-light);border-radius:8px;padding:12px;text-align:center">
+        <div style="font-size:20px;font-weight:800;color:var(--warning)">${DB.customers.length}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:2px">Customers</div>
+      </div>
+    </div>`;
+
+  // Status breakdown
+  const sb = document.getElementById('status-breakdown');
+  if(sb) {
+    const statuses = ['Draft','Approved','Dispatched','Delivered','Cancelled'];
+    sb.innerHTML = statuses.map(s => {
+      const cnt = DB.challans.filter(c => c.status===s).length;
+      const pct = DB.challans.length ? Math.round(cnt/DB.challans.length*100) : 0;
+      return `<div style="margin-bottom:8px">
+        <div class="flex justify-between mb-8" style="margin-bottom:3px">
+          <span class="badge badge-${s.toLowerCase()}">${s}</span>
+          <span style="font-size:12px;font-weight:700">${cnt} (${pct}%)</span>
+        </div>
+        <div class="progress"><div class="progress-bar" style="width:${pct}%"></div></div>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ==================== HISTORY ====================
+function renderHistory() {
+  const search = (document.getElementById('h-search')?.value||'').toLowerCase();
+  const status = document.getElementById('h-status')?.value||'';
+  const sort   = document.getElementById('h-sort')?.value||'date-desc';
+  let filtered = DB.challans.filter(c =>
+    (!status || c.status===status) &&
+    (!search || c.no.toLowerCase().includes(search) ||
+     (c.billVendor||'').toLowerCase().includes(search) ||
+     (c.billPerson||'').toLowerCase().includes(search) ||
+     (c.po||'').toLowerCase().includes(search))
+  );
+  filtered = filtered.sort((a,b) => {
+    if(sort==='date-desc') return new Date(b.date)-new Date(a.date);
+    if(sort==='date-asc')  return new Date(a.date)-new Date(b.date);
+    if(sort==='amount-desc') return (b.grand||0)-(a.grand||0);
+    if(sort==='amount-asc')  return (a.grand||0)-(b.grand||0);
+    return 0;
+  });
+  const tbody = document.getElementById('history-tbody');
+  const empty = document.getElementById('history-empty');
+  if(!filtered.length) {
+    tbody.innerHTML = '';
+    empty.style.display = '';
+    return;
+  }
+  empty.style.display = 'none';
+  tbody.innerHTML = filtered.map((c,i) =>
+    `<tr>
+      <td style="color:var(--text3)">${i+1}</td>
+      <td style="font-weight:800;color:var(--primary)">${c.no}</td>
+      <td>${fmtDate(c.date)}</td>
+      <td>${c.billVendor||c.billPerson||'-'}</td>
+      <td style="font-size:11px">${c.po||'-'}</td>
+      <td style="text-align:center">${(c.items||[]).length}</td>
+      <td>₹${(c.subTotal||0).toLocaleString('en-IN')}</td>
+      <td style="color:var(--primary)">₹${(c.taxTotal||0).toLocaleString('en-IN')}</td>
+      <td style="font-weight:800;color:var(--success2)">₹${(c.grand||0).toLocaleString('en-IN')}</td>
+      <td><span class="badge badge-${c.status.toLowerCase()}">${c.status}</span></td>
+      <td>
+        <div class="flex gap-8">
+          <button class="btn btn-xs btn-outline" onclick="loadChallanIntoForm('${c.no}')">✏️ Edit</button>
+          <button class="btn btn-xs btn-primary" onclick="previewFromHistory('${c.no}')">👁</button>
+          <button class="btn btn-xs btn-success" onclick="printFromHistory('${c.no}')">🖨</button>
+          <button class="btn btn-xs btn-danger" onclick="deleteChallan('${c.no}')">🗑</button>
+        </div>
+      </td>
+    </tr>`
+  ).join('');
+}
+
+function deleteChallan(no) {
+  if(!confirm('Delete challan ' + no + '?')) return;
+  DB.challans = DB.challans.filter(x => x.no !== no);
+  renderHistory();
+  updateDashboard();
+  toast('Challan deleted', 'error');
+}
+
+// ==================== PDF GENERATION ====================
+function buildPDFHTML(data) {
+  const s = DB.settings;
+  const fmtd = fmtDate(data.date);
+  const itemRows = (data.items||[]).map((it,i) => {
+    const base = it.qty * it.price;
+    const discAmt = base * (it.disc/100);
+    const taxable = base - discAmt;
+    return `<tr>
+      <td style="text-align:center">${i+1}</td>
+      <td style="font-weight:600">${it.code||'-'}</td>
+      <td>${it.desc||'-'}</td>
+      <td>${it.hsn||'-'}</td>
+      <td style="text-align:center">${it.qty}</td>
+      <td>${it.unit}</td>
+      <td style="text-align:right">₹${it.price.toLocaleString('en-IN')}</td>
+      <td style="text-align:center">${it.disc||0}%</td>
+      <td style="text-align:center">${it.tax||0}%</td>
+      <td style="text-align:right">₹${(it.taxAmt||0).toFixed(2)}</td>
+      <td style="text-align:right;font-weight:700">₹${(it.amount||0).toFixed(2)}</td>
+    </tr>`;
+  }).join('');
+
+  return `<div class="pdf-wrap" style="position:relative">
+    <div class="pdf-watermark">${data.status||''}</div>
+    <div class="pdf-head">
+      <div>
+        <div class="pdf-co-name">${s.name}</div>
+        <div class="pdf-co-sub">${s.addr}<br>GST: ${s.gst}${s.pan?' | PAN: '+s.pan:''} | Ph: ${s.phone}${s.email?' | '+s.email:''}</div>
+      </div>
+      <div class="pdf-title-box">
+        <div class="pdf-title-main">DELIVERY CHALLAN</div>
+        <div class="pdf-title-sub">Original Copy</div>
+      </div>
+    </div>
+    <div class="pdf-body">
+      <div class="pdf-meta">
+        <div class="pdf-meta-item"><b>Challan No:</b> ${data.no}</div>
+        <div class="pdf-meta-item"><b>Date:</b> ${fmtd}</div>
+        ${data.po?`<div class="pdf-meta-item"><b>PO No:</b> ${data.po}</div>`:''}
+        <div class="pdf-meta-item">
+          <b>Status:</b> <span style="background:${data.status==='Approved'?'#E8F5E9':data.status==='Delivered'?'#E1F5FE':'#FFF8E1'};color:${data.status==='Approved'?'#2E7D32':data.status==='Delivered'?'#01579B':'#E65100'};padding:1px 8px;border-radius:10px;font-weight:700">${data.status}</span>
+        </div>
+      </div>
+      <div class="pdf-bilship">
+        <div class="pdf-box">
+          <div class="pdf-box-hdr">BILL TO</div>
+          <div class="pdf-box-body">
+            ${data.billPerson?`<p><b>Contact:</b> ${data.billPerson}</p>`:''}
+            ${data.billVendor?`<p><b>Company:</b> ${data.billVendor}</p>`:''}
+            ${data.billPhone?`<p><b>Phone:</b> ${data.billPhone}</p>`:''}
+            ${data.billGst?`<p><b>GST:</b> ${data.billGst}</p>`:''}
+            ${data.billAddr?`<p><b>Address:</b> ${data.billAddr}${data.billCity?', '+data.billCity:''}${data.billState?', '+data.billState:''}</p>`:''}
+          </div>
+        </div>
+        <div class="pdf-box">
+          <div class="pdf-box-hdr">SHIP TO</div>
+          <div class="pdf-box-body">
+            ${data.shipCompany?`<p><b>Company:</b> ${data.shipCompany}</p>`:''}
+            ${data.shipPerson?`<p><b>Person:</b> ${data.shipPerson}</p>`:''}
+            ${data.shipPhone?`<p><b>Contact:</b> ${data.shipPhone}</p>`:''}
+            ${data.shipGst?`<p><b>GST:</b> ${data.shipGst}</p>`:''}
+            ${data.shipAddr?`<p><b>Address:</b> ${data.shipAddr}${data.shipCity?', '+data.shipCity:''}${data.shipState?', '+data.shipState:''}</p>`:''}
+          </div>
+        </div>
+      </div>
+      ${(data.transport||data.vehicle)?`
+      <div class="pdf-transport">
+        ${data.transport?`<span><b>Transport:</b> ${data.transport}</span>`:''}
+        ${data.vehicle?`<span><b>Vehicle No:</b> ${data.vehicle}</span>`:''}
+        ${data.driver?`<span><b>Driver:</b> ${data.driver}</span>`:''}
+        ${data.lr?`<span><b>LR No:</b> ${data.lr}</span>`:''}
+      </div>`:''}
+      <table class="pdf-tbl">
+        <thead>
+          <tr>
+            <th style="width:24px">SN</th>
+            <th style="width:70px">Code</th>
+            <th>Description</th>
+            <th style="width:52px">HSN</th>
+            <th style="width:36px;text-align:center">Qty</th>
+            <th style="width:36px">Unit</th>
+            <th style="width:64px;text-align:right">Price</th>
+            <th style="width:38px;text-align:center">Disc%</th>
+            <th style="width:38px;text-align:center">Tax%</th>
+            <th style="width:60px;text-align:right">Tax Amt</th>
+            <th style="width:68px;text-align:right">Amount</th>
+          </tr>
+        </thead>
+        <tbody>${itemRows}</tbody>
+      </table>
+      <div class="pdf-totals">
+        <div class="pdf-totals-inner">
+          <div class="pdf-total-row"><span>Sub Total (before tax)</span><span style="font-weight:700">₹${(data.subTotal||0).toLocaleString('en-IN')}</span></div>
+          <div class="pdf-total-row"><span>Total Discount</span><span>-₹${(data.discTotal||0).toFixed(2)}</span></div>
+          <div class="pdf-total-row"><span>Total Tax (GST)</span><span style="color:#1565C0;font-weight:700">₹${(data.taxTotal||0).toFixed(2)}</span></div>
+          <div class="pdf-total-row"><span>Round Off</span><span>${data.roundOff||'₹0.00'}</span></div>
+          <div class="pdf-grand-row"><span>GRAND TOTAL</span><span>₹${(data.grand||0).toLocaleString('en-IN')}.00</span></div>
+        </div>
+      </div>
+      ${data.words?`<div class="pdf-words-box">Amount in Words: ${data.words}</div>`:''}
+      ${data.notes?`<div style="margin:8px 0;padding:6px 10px;background:#FFF8E1;border:1px solid #FFE082;border-radius:5px;font-size:10px"><b>Notes:</b> ${data.notes}</div>`:''}
+      <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:10px;color:#555">
+        <div>
+          <b>Terms & Conditions:</b><br>
+          <div style="white-space:pre-line;margin-top:3px;line-height:1.6">${data.terms||s.terms}</div>
+        </div>
+        ${s.acc?`<div><b>Bank Details:</b><br>${s.bank||''} - ${s.acc}<br>IFSC: ${s.ifsc||''}</div>`:
+          `<div style="text-align:right"><b>For ${s.name}</b><br><div class="pdf-sign-box"></div><div style="margin-top:4px">Authorised Signatory</div></div>`}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px;font-size:10px;color:#555">
+        <div><b>Receiver's Signature & Stamp:</b><div class="pdf-sign-box"></div></div>
+        ${s.acc?`<div style="text-align:right"><b>For ${s.name}</b><div class="pdf-sign-box"></div><div style="margin-top:4px">Authorised Signatory</div></div>`:''}
+      </div>
+    </div>
+    <div class="pdf-footer">&#9733; ${s.footer} | ${s.email} | ${s.phone} &#9733;</div>
+  </div>`;
+}
+
+function openPreview() {
+  const data = getChallanObject();
+  document.getElementById('pdf-content').innerHTML = buildPDFHTML(data);
+  document.getElementById('pdf-modal').classList.add('open');
+}
+
+function previewFromHistory(no) {
+  const data = DB.challans.find(x => x.no === no);
+  if(!data) return;
+  document.getElementById('pdf-content').innerHTML = buildPDFHTML(data);
+  document.getElementById('pdf-modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('pdf-modal').classList.remove('open');
+}
+
+function printChallan(no) {
+  let data;
+  if(no) data = DB.challans.find(x => x.no === no);
+  else data = getChallanObject();
+  if(!data) { toast('No challan data', 'error'); return; }
+  const s = DB.settings;
+  const html = `<!DOCTYPE html><html><head><title>Delivery Challan - ${data.no}</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Arial,sans-serif;font-size:11px;color:#222}
+    .pdf-wrap{max-width:210mm;margin:0 auto;position:relative}
+    .pdf-head{background:linear-gradient(135deg,#0A2558,#1565C0);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:flex-start}
+    .pdf-co-name{font-size:17px;font-weight:800}
+    .pdf-co-sub{font-size:9px;opacity:0.85;margin-top:3px;line-height:1.5}
+    .pdf-title-box{background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.3);padding:7px 14px;border-radius:5px;text-align:center}
+    .pdf-title-main{font-size:14px;font-weight:800;letter-spacing:1px}
+    .pdf-title-sub{font-size:8px;opacity:0.85;margin-top:2px}
+    .pdf-body{padding:14px 20px}
+    .pdf-meta{background:#F0F7FF;border:1px solid #BBDEFB;border-radius:5px;padding:6px 12px;margin-bottom:10px;display:flex;gap:20px;font-size:9px;flex-wrap:wrap}
+    .pdf-meta b{color:#1565C0}
+    .pdf-bilship{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+    .pdf-box{border:1px solid #ddd;border-radius:5px;overflow:hidden}
+    .pdf-box-hdr{background:linear-gradient(135deg,#1565C0,#0D47A1);color:#fff;padding:4px 10px;font-size:9px;font-weight:700;letter-spacing:0.5px}
+    .pdf-box-body{padding:6px 10px;font-size:9px;line-height:1.6}
+    .pdf-box-body p{margin:0}.pdf-box-body b{color:#333}
+    .pdf-transport{background:#FFF8E1;border:1px solid #FFE082;border-radius:5px;padding:5px 10px;margin-bottom:8px;font-size:9px;display:flex;gap:20px;flex-wrap:wrap}
+    .pdf-tbl{width:100%;border-collapse:collapse;font-size:9px;margin:6px 0}
+    .pdf-tbl th{background:linear-gradient(180deg,#1565C0,#0D47A1);color:#fff;padding:5px 6px;text-align:left;font-weight:600}
+    .pdf-tbl td{padding:4px 6px;border-bottom:1px solid #eee;vertical-align:middle}
+    .pdf-tbl tr:nth-child(even) td{background:#F8FAFE}
+    .pdf-totals{display:flex;justify-content:flex-end;margin-top:6px}
+    .pdf-totals-inner{width:240px}
+    .pdf-total-row{display:flex;justify-content:space-between;padding:3px 8px;font-size:9px;border-bottom:1px solid #f0f0f0}
+    .pdf-grand-row{background:linear-gradient(135deg,#0D47A1,#1565C0);color:#fff;border-radius:5px;padding:6px 10px;display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-top:3px}
+    .pdf-words-box{background:#E8F5E9;border:1px solid #A5D6A7;border-radius:4px;padding:5px 10px;font-size:9px;color:#1B5E20;font-weight:700;margin:6px 0;font-style:italic}
+    .pdf-sign-box{border:1px dashed #ccc;border-radius:3px;height:44px;margin-top:4px}
+    .pdf-footer{background:#F5F7FA;border-top:1.5px solid #ddd;padding:6px 20px;font-size:8px;color:#666;text-align:center}
+    .wm{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);font-size:80px;font-weight:900;opacity:0.04;color:#1565C0;pointer-events:none;z-index:0}
+    @media print{@page{margin:8mm;size:A4}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+  </style></head><body>
+  ${buildPDFHTML(data)}
+  <script>window.onload=()=>{window.print();}<\/script>
+  </body></html>`;
+  const w = window.open('', '_blank');
+  w.document.write(html);
+  w.document.close();
+}
+
+function printFromHistory(no) { printChallan(no); }
+
+// ==================== EXPORT CSV ====================
+function exportToCSV() {
+  const data = getChallanObject();
+  const rows = data.items;
+  if(!rows.length) { toast('No items to export', 'error'); return; }
+  const headers = ['SN','Item Code','Description','HSN','Qty','Unit','Unit Price','Disc%','Tax%','Tax Amount','Amount'];
+  const csvRows = [headers.join(',')];
+  rows.forEach((r,i) => {
+    csvRows.push([i+1,r.code,'"'+r.desc+'"',r.hsn,r.qty,r.unit,r.price,r.disc,r.tax,r.taxAmt,r.amount].join(','));
+  });
+  csvRows.push(['','','','','','','Sub Total','','','',data.subTotal].join(','));
+  csvRows.push(['','','','','','','Grand Total','','','',data.grand].join(','));
+  downloadFile(csvRows.join('\n'), 'challan_' + (data.no||'export') + '.csv', 'text/csv');
+  toast('CSV exported!');
+}
+
+function exportAllCSV() {
+  if(!DB.challans.length) { toast('No challans to export', 'error'); return; }
+  const headers = ['Challan No','Date','Customer','PO No','Status','Sub Total','Discount','GST','Grand Total'];
+  const rows = [headers.join(',')];
+  DB.challans.forEach(c => {
+    rows.push([c.no, c.date, '"'+(c.billVendor||c.billPerson||'')+'"', c.po||'', c.status, c.subTotal||0, c.discTotal||0, c.taxTotal||0, c.grand||0].join(','));
+  });
+  downloadFile(rows.join('\n'), 'all_challans.csv', 'text/csv');
+  toast('All challans exported!');
+}
+
+function downloadFile(content, filename, mimeType) {
+  const blob = new Blob([content], {type: mimeType});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ==================== SETTINGS ====================
+function loadSettings() {
+  const s = DB.settings;
+  const fields = {
+    's-name':s.name,'s-gst':s.gst,'s-pan':s.pan,'s-phone':s.phone,'s-phone2':s.phone2,
+    's-email':s.email,'s-web':s.web,'s-addr':s.addr,'s-city':s.city,'s-state':s.state,
+    's-pin':s.pin,'s-country':s.country,'s-bank':s.bank,'s-branch':s.branch,
+    's-acc':s.acc,'s-ifsc':s.ifsc,'s-acctype':s.acctype,
+    's-prefix':s.prefix,'s-nextno':s.nextno,'s-terms':s.terms,'s-footer':s.footer,
+  };
+  Object.keys(fields).forEach(id => { const el = document.getElementById(id); if(el) el.value = fields[id]||''; });
+}
+
+function saveSettings() {
+  DB.settings = {
+    name: document.getElementById('s-name').value,
+    gst:  document.getElementById('s-gst').value,
+    pan:  document.getElementById('s-pan').value,
+    phone: document.getElementById('s-phone').value,
+    phone2: document.getElementById('s-phone2').value,
+    email: document.getElementById('s-email').value,
+    web:   document.getElementById('s-web').value,
+    addr:  document.getElementById('s-addr').value,
+    city:  document.getElementById('s-city').value,
+    state: document.getElementById('s-state').value,
+    pin:   document.getElementById('s-pin').value,
+    country: document.getElementById('s-country').value,
+    bank:  document.getElementById('s-bank').value,
+    branch: document.getElementById('s-branch').value,
+    acc:   document.getElementById('s-acc').value,
+    ifsc:  document.getElementById('s-ifsc').value,
+    acctype: document.getElementById('s-acctype').value,
+    prefix: document.getElementById('s-prefix').value,
+    nextno: parseInt(document.getElementById('s-nextno').value)||1,
+    terms: document.getElementById('s-terms').value,
+    footer: document.getElementById('s-footer').value,
+  };
+  toast('Settings saved!');
+}
+
+// ==================== UTILITIES ====================
+function fmtDate(d) {
+  if(!d) return '-';
+  try {
+    return new Date(d).toLocaleDateString('en-IN', {day:'2-digit',month:'short',year:'numeric'});
+  } catch(e) { return d; }
+}
+
+function numberToWords(n) {
+  if(!n || n === 0) return 'Zero Rupees';
+  const ones = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+  const tens = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+  function hw(num) {
+    if(num === 0) return '';
+    if(num < 20) return ones[num] + ' ';
+    if(num < 100) return tens[Math.floor(num/10)] + ' ' + (num%10 ? ones[num%10] + ' ' : '');
+    return ones[Math.floor(num/100)] + ' Hundred ' + hw(num%100);
+  }
+  let result = '';
+  let num = Math.floor(n);
+  if(num >= 10000000) { result += hw(Math.floor(num/10000000)) + 'Crore '; num %= 10000000; }
+  if(num >= 100000)   { result += hw(Math.floor(num/100000))   + 'Lakh ';  num %= 100000; }
+  if(num >= 1000)     { result += hw(Math.floor(num/1000))     + 'Thousand '; num %= 1000; }
+  result += hw(num);
+  return 'Rupees ' + result.trim();
+}
+
+// Close modal on overlay click
+document.getElementById('pdf-modal').addEventListener('click', function(e) {
+  if(e.target === this) closeModal();
+});
+
+// ==================== INIT ====================
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('ch-date').valueAsDate = new Date();
+  // Set initial challan number
+  const prefix = DB.settings.prefix || 'CH-';
+  const nextNo = String(DB.settings.nextno || 1).padStart(3, '0');
+  document.getElementById('ch-no').value = prefix + nextNo;
+  document.getElementById('ch-terms').value = DB.settings.terms || '';
+  addItemRow(); addItemRow(); addItemRow();
+  populateDropdowns();
+  renderHSNTable();
+  updateDashboard();
+});
+</script>
+</body>
+</html>
